@@ -1,32 +1,40 @@
 # Optiwave Tracker
 
-Optiwave Tracker is a multi-agent Python system designed to track competitor updates (WP Rocket, NitroPack, FlyingPress, LiteSpeed, Perfmatters, W3 Total Cache) and send email notifications.
+Checks WordPress, WP Rocket, FlyingPress, LiteSpeed, NitroPack, Perfmatters, SiteGround Optimizer, W3 Total Cache and WP Fastest Cache every hour, then tells you what was published.
 
-## 🚀 Final Configuration Steps
+- **Dashboard** (`web.py`): last published items in small cards, filtered by source or brand.
+- **Browser notifications** (`push.py`): delivered even when the dashboard is closed. Click the bell, then "Turn on notifications", on each device.
+- **Instant emails** (`main.py`): sent when something new is found.
+- **Daily email report** (`report.py`): new items plus the last item from each source, with links to read them.
 
-To make things work and enable the email notifications, you must configure your Gmail App Password.
+## Setup
 
-### 1. Configure the `.env` file
-1. Open the `.env` file in the root of this project.
-2. Generate a **Gmail App Password**:
-   - Go to your Google Account -> **Security**.
-   - Make sure **2-Step Verification** is turned ON.
-   - Go to **App Passwords** (often at the bottom of the 2-Step Verification page, or search for it).
-   - Generate a new password (select "Other", name it "Optiwave Tracker").
-3. Paste the 16-digit code into your `.env` file:
+```bash
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+```
+
+Create `.env`:
+
 ```env
 SMTP_SERVER=smtp.gmail.com
 SMTP_PORT=587
-SMTP_USER=massilattaf04@gmail.com
-SMTP_PASS=your_16_digit_app_password_here
-TO_EMAIL=massilattaf04@gmail.com
+SMTP_USER=you@gmail.com
+SMTP_PASS=your_gmail_app_password
+TO_EMAIL=you@gmail.com
+SITE_URL=https://your-domain.example
+ADMIN_PASSWORD=choose_a_password
+SECRET_KEY=a_long_random_string
 ```
 
-### 2. Run the Tracker
-If the tracker isn't already running, open PowerShell in this folder and run:
-```powershell
-.\venv\Scripts\Activate.ps1
-python main.py
+`SMTP_PASS` is a Gmail App Password (Google Account > Security > 2-Step Verification > App passwords). Without it, mail goes through the local mail server and Gmail usually rejects it.
+
+## Run
+
+```bash
+venv/bin/python main.py     # hourly worker
+venv/bin/python web.py      # dashboard on 127.0.0.1:8502
+venv/bin/python report.py   # send the daily report now; schedule it with cron or a systemd timer
 ```
 
-The system will now run in the background and check for new competitor updates every hour!
+Browser notifications need HTTPS. Their signing key, `vapid_private.pem`, is created on first use: keep it private and keep it across updates, because replacing it disconnects subscribed devices. On iPhone, add the dashboard to the Home Screen first.

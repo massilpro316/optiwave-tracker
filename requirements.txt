@@ -1,0 +1,6 @@
+requests
+beautifulsoup4
+feedparser
+schedule
+python-dotenv
+pywebpush
