@@ -88,6 +88,11 @@ def accent_vars(color):
             f"--blue-m:{mix(color, '#ffffff', .65)}")
 
 
+def accent_vars_dark(color):
+    return (f"--blue:{mix(color, '#ffffff', .45)};--blue-d:{mix(color, '#000000', .22)};"
+            f"--blue-l:{mix(color, '#161e2e', .78)};--blue-m:{mix(color, '#161e2e', .5)};--fill:{color}")
+
+
 def all_items():
     items = fetch(ITEM_SQL + " ORDER BY timestamp DESC, COALESCE(published_at, '') DESC LIMIT 1000")
     for it in items:
@@ -118,20 +123,26 @@ def valid_session(token):
 
 CSS = """
 :root{--blue:#2457d6;--blue-d:#1a45b0;--blue-l:#e9f0fe;--ink:#0f1b33;--mut:#5b6780;--line:#e3e8f2;
---bg:#f3f6fb;--card:#fff;--green:#0f8a5f;--green-l:#e3f6ee;--amber:#a15c00;--amber-l:#fdf1dc;--red:#d93838}
-*{box-sizing:border-box}html{color-scheme:light}
+--bg:#f3f6fb;--card:#fff;--green:#0f8a5f;--green-l:#e3f6ee;--amber:#a15c00;--amber-l:#fdf1dc;--red:#d93838;
+--fill:var(--blue);--red-l:#fde8e8;--unread:#f7f9ff;--green-b:#bfe6d4;--tint:#fff}
+.side a{--bctext:var(--bc)}
+html[data-theme=dark]{--ink:#e6ebf5;--mut:#9aa7bf;--line:#2a3550;--bg:#0d1320;--card:#161e2e;--green:#4fd1a0;--green-l:#12352b;
+--amber:#f0b45c;--amber-l:#3a2a10;--red:#ff8080;--red-l:#3d1c22;--unread:#1b2640;--green-b:#1f5a47;--tint:#161e2e;DARK_ACCENT}
+html[data-theme=dark] .side a{--bctext:color-mix(in srgb,var(--bc) 50%,#fff)}
+*{box-sizing:border-box}html{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
+#theme .sun,html[data-theme=dark] #theme .moon{display:none}html[data-theme=dark] #theme .sun{display:block}
 body{margin:0;font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
 a{color:var(--blue)}
 header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .bar{max-width:1400px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;gap:28px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
-.logo{width:30px;height:30px;border-radius:4px;background:var(--blue);display:grid;place-items:center;color:#fff}
+.logo{width:30px;height:30px;border-radius:4px;background:var(--fill);display:grid;place-items:center;color:#fff}
 nav{display:flex;gap:4px}nav a{padding:8px 12px;border-radius:4px;color:var(--mut);text-decoration:none;font-weight:500;font-size:14px}
 nav a.on{color:var(--blue);background:var(--blue-l)}nav a:hover{color:var(--ink)}
 .right{margin-left:auto;display:flex;align-items:center;gap:10px;position:relative}
 .iconbtn{position:relative;width:40px;height:40px;border:1px solid var(--line);background:var(--card);border-radius:4px;
 display:grid;place-items:center;cursor:pointer;color:var(--ink)}.iconbtn:hover{border-color:var(--blue);color:var(--blue)}
-.badge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);
+.badge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#d93838;
 color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;border:2px solid var(--card)}
 .panel{position:absolute;right:0;top:50px;width:380px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line);
 border-radius:4px;box-shadow:0 12px 32px rgba(15,27,51,.14);display:none}.panel.open{display:block}
@@ -139,10 +150,10 @@ border-radius:4px;box-shadow:0 12px 32px rgba(15,27,51,.14);display:none}.panel.
 .panel-h button{border:0;background:none;color:var(--blue);font:inherit;font-size:13px;cursor:pointer}
 .plist{max-height:420px;overflow:auto}.pitem{display:block;padding:11px 14px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .pitem:hover{background:var(--bg)}.pitem .s{font-size:12px;color:var(--blue);font-weight:600}.pitem .t{font-size:14px;font-weight:500}
-.pitem .d{font-size:12px;color:var(--mut)}.pitem.unread{background:#f7f9ff;box-shadow:inset 3px 0 0 var(--blue)}
+.pitem .d{font-size:12px;color:var(--mut)}.pitem.unread{background:var(--unread);box-shadow:inset 3px 0 0 var(--blue)}
 .pempty{padding:28px 14px;text-align:center;color:var(--mut);font-size:14px}
 .panel-f{padding:10px 14px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
-.panel-f button{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.panel-f button{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
 .pushmsg{padding:0 14px 12px;font-size:12px;color:var(--mut)}
 main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
 main.wide{max-width:1400px}.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:24px;align-items:start}
@@ -150,7 +161,7 @@ main.wide{max-width:1400px}.layout{display:grid;grid-template-columns:250px minm
 .side h4{margin:8px 10px 8px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:4px;text-decoration:none;color:var(--ink);
 font-size:14px;font-weight:500;border-left:3px solid transparent}
-.side a:hover{background:var(--bg)}.side a.on{background:color-mix(in srgb,var(--bc) 10%,#fff);border-left-color:var(--bc);color:var(--bc);font-weight:600}
+.side a:hover{background:var(--bg)}.side a.on{background:color-mix(in srgb,var(--bc) 10%,var(--tint));border-left-color:var(--bc);color:var(--bctext);font-weight:600}
 .side .mk{width:24px;height:24px;border-radius:4px;background:var(--bc);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
 .side .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side .nw{font-size:10px;font-weight:700;background:var(--bc);color:#fff;border-radius:3px;padding:1px 5px}
@@ -169,8 +180,8 @@ font-size:14px;font-weight:500;border-left:3px solid transparent}
 text-transform:uppercase;letter-spacing:.06em;margin-right:6px;min-width:62px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:3px;padding:5px 10px;font:inherit;font-size:13px;
 cursor:pointer;display:inline-flex;gap:6px;align-items:center}.chip:hover{border-color:var(--blue)}
-.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.search{flex:1;min-width:200px;border:1px solid var(--line);border-radius:4px;padding:8px 12px;font:inherit;font-size:14px}
+.chip.on{background:var(--fill);border-color:var(--fill);color:#fff}
+.search{flex:1;min-width:200px;border:1px solid var(--line);border-radius:4px;padding:8px 12px;font:inherit;font-size:14px;background:var(--card);color:var(--ink)}
 .search:focus,.inp:focus{outline:2px solid var(--blue-l);border-color:var(--blue)}
 select.sort{border:1px solid var(--line);border-radius:4px;padding:8px 10px;font:inherit;font-size:14px;background:var(--card)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -180,7 +191,7 @@ transition:border-color .15s,box-shadow .15s}.card:hover{border-color:#c4d3f3;bo
 .ctop{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .tag{font-size:11px;font-weight:600;padding:3px 7px;border-radius:3px;text-transform:uppercase;letter-spacing:.04em}
 .tag.blog{background:var(--blue-l);color:var(--blue)}.tag.changelog{background:var(--amber-l);color:var(--amber)}
-.tag.release{background:var(--green-l);color:var(--green)}.tag.newtag{background:var(--blue);color:#fff}
+.tag.release{background:var(--green-l);color:var(--green)}.tag.newtag{background:var(--fill);color:#fff}
 .src{font-size:13px;color:var(--mut);font-weight:500}
 .card h3{margin:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere;font-weight:600}.card h3 a{color:var(--ink);text-decoration:none}
 .card h3 a:hover{color:var(--blue)}
@@ -191,14 +202,14 @@ transition:border-color .15s,box-shadow .15s}.card:hover{border-color:#c4d3f3;bo
 .box h2{margin:0 0 4px;font-size:17px}.box .sub{color:var(--mut);font-size:14px;margin:0 0 16px}
 table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th{text-align:left;font-size:12px;color:var(--mut);text-transform:uppercase;
 letter-spacing:.05em;font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}table.t td{padding:10px;border-bottom:1px solid var(--line)}
-.inp{border:1px solid var(--line);border-radius:4px;padding:9px 12px;font:inherit;font-size:14px;min-width:260px}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.inp{border:1px solid var(--line);border-radius:4px;padding:9px 12px;font:inherit;font-size:14px;min-width:260px;background:var(--card);color:var(--ink)}
+.btn{background:var(--fill);color:#fff;border:0;border-radius:4px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .btn:hover{background:var(--blue-d)}.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{border-color:var(--blue);color:var(--blue)}.btn.danger{background:none;color:var(--red);border:1px solid var(--line);padding:6px 10px;font-size:13px}
 .tog{border:1px solid var(--line);background:var(--card);border-radius:3px;padding:4px 10px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--mut)}
-.tog.on{background:var(--green-l);color:var(--green);border-color:#bfe6d4}
+.tog.on{background:var(--green-l);color:var(--green);border-color:var(--green-b)}
 .flash{padding:11px 14px;border-radius:4px;margin-bottom:16px;font-size:14px;background:var(--green-l);color:var(--green)}
-.flash.err{background:#fde8e8;color:var(--red)}
+.flash.err{background:var(--red-l);color:var(--red)}
 .kv{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;font-size:14px}.kv div:nth-child(odd){color:var(--mut)}
 .login{max-width:380px;margin:60px auto}.login .inp{width:100%;min-width:0;margin:6px 0 14px}
 .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}.inline{display:inline}
@@ -207,8 +218,30 @@ letter-spacing:.05em;font-weight:600;padding:8px 10px;border-bottom:1px solid va
 @media (max-width:1180px){.layout{grid-template-columns:250px minmax(0,1fr)}.side{grid-row:1/3}.recent{position:static;max-height:none;grid-column:2;grid-row:1}
 .recent li:nth-child(n+4){display:none}}
 @media (max-width:900px){.side,.recent{grid-column:1;grid-row:auto}.layout{gap:16px}.cols{grid-template-columns:1fr}.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;overflow-x:auto;gap:4px}.side h4,.side hr{display:none}.side a{flex:none;border-left:0;border-bottom:3px solid transparent}.side a.on{border-bottom-color:var(--bc)}}
-@media (max-width:560px){#sources{flex-wrap:nowrap;overflow-x:auto;min-width:0;max-width:100%}#sources .chip{flex:none}nav a{padding:8px 6px;font-size:13px}.bar{gap:10px;padding:0 12px}.brand .bt{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.kv{grid-template-columns:1fr}}
+@media (max-width:560px){#sources{flex-wrap:nowrap;overflow-x:auto;min-width:0;max-width:100%}#sources .chip{flex:none}nav a{padding:8px 6px;font-size:13px;white-space:nowrap}.bar{gap:8px;padding:0 12px}.right{gap:6px}.iconbtn{width:36px;height:36px}.brand .bt{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.kv{grid-template-columns:1fr}}
+""".replace("DARK_ACCENT", accent_vars_dark("#2457d6"))
+
+# Runs in <head> before the first paint so dark pages never flash white.
+THEME_JS = r"""
+(()=>{const K='opti.theme',mq=matchMedia('(prefers-color-scheme: dark)'),root=document.documentElement;
+let saved=null;try{saved=localStorage.getItem(K)}catch(err){}
+function apply(){
+ const dark=saved?saved==='dark':mq.matches;root.dataset.theme=dark?'dark':'light';
+ const b=document.getElementById('theme');if(b)b.title=b.ariaLabel=dark?'Switch to light mode':'Switch to dark mode'}
+apply();
+mq.addEventListener('change',apply);
+addEventListener('storage',ev=>{if(ev.key===K){saved=ev.newValue;apply()}});
+document.addEventListener('DOMContentLoaded',()=>{apply();
+ document.getElementById('theme').addEventListener('click',()=>{
+  saved=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(K,saved)}catch(err){}apply()})});
+})();
 """
+
+_ICON = ('<svg class="{}" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+         'stroke-linecap="round" stroke-linejoin="round">{}</svg>')
+THEME_SVG = (_ICON.format("moon", '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')
+             + _ICON.format("sun", '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4'
+                                   'M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'))
 
 BELL_SVG = ('<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
             'stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>'
@@ -292,12 +325,13 @@ def page(title, active, body, extra_js="", accent=None, wide=False):
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg">'
-        f'<title>{e(title)} · Optiwave Tracker</title><style>{CSS}'
-        f'{":root{" + accent_vars(accent) + "}" if accent else ""}</style></head><body>'
+        f'<title>{e(title)} · Optiwave Tracker</title><script>{THEME_JS}</script><style>{CSS}'
+        f'{":root{" + accent_vars(accent) + "}html[data-theme=dark]{" + accent_vars_dark(accent) + "}" if accent else ""}</style></head><body>'
         '<header><div class="bar">'
         f'<a class="brand" href="/"><span class="logo">{LOGO_SVG}</span><span class="bt">Optiwave Tracker</span></a>'
         f'<nav>{nav("/", "Dashboard", "dash")}{nav("/settings", "Email &amp; settings", "settings")}</nav>'
         '<div class="right">'
+        f'<button class="iconbtn" id="theme" aria-label="Switch to dark mode">{THEME_SVG}</button>'
         f'<button class="iconbtn" id="bell" aria-label="Notifications" title="Notifications">{BELL_SVG}'
         '<span class="badge" id="badge" style="display:none">0</span></button>'
         '<div class="panel" id="panel"><div class="panel-h"><span id="plabel">Notifications</span>'
