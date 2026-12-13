@@ -145,7 +145,7 @@ border-radius:4px;box-shadow:0 12px 32px rgba(15,27,51,.14);display:none}.panel.
 .panel-f button{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
 .pushmsg{padding:0 14px 12px;font-size:12px;color:var(--mut)}
 main{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
-main.wide{max-width:1400px}.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start}
+main.wide{max-width:1400px}.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:24px;align-items:start}
 .side{position:sticky;top:86px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px}
 .side h4{margin:8px 10px 8px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .side a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:4px;text-decoration:none;color:var(--ink);
@@ -156,9 +156,14 @@ font-size:14px;font-weight:500;border-left:3px solid transparent}
 .side .nw{font-size:10px;font-weight:700;background:var(--bc);color:#fff;border-radius:3px;padding:1px 5px}
 .side hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
 .bdot{width:8px;height:8px;border-radius:2px;background:var(--bc);display:inline-block}
-.phead{display:flex;align-items:baseline;gap:10px 18px;flex-wrap:wrap;margin-bottom:14px;font-size:14px}
-.phead h1{margin:0;font-size:20px;letter-spacing:-.01em}.phead .last{min-width:0;overflow-wrap:anywhere}
-.phead .k{color:var(--mut)}.phead a{font-weight:600;text-decoration:none}.phead a:hover{text-decoration:underline}
+.recent{grid-column:3;grid-row:1}.content{min-width:0}
+.phead h1{margin:0 0 14px;font-size:20px;letter-spacing:-.01em}
+.recent{position:sticky;top:86px;background:var(--card);border:1px solid var(--line);border-radius:4px;max-height:calc(100vh - 106px);overflow:auto}
+.recent h2{margin:0;padding:16px 18px;font-size:15px;border-bottom:1px solid var(--line)}
+.recent ol{list-style:none;margin:0;padding:0 18px}.recent li{padding:14px 0}.recent li+li{border-top:1px solid var(--line)}
+.recent .t{display:block;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+.recent a.t:hover{color:var(--blue);text-decoration:underline}
+.recent .m{margin-top:5px;font-size:12px;line-height:1.5;color:var(--mut)}
 .toolbar{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lbl{font-size:12px;color:var(--mut);font-weight:600;
 text-transform:uppercase;letter-spacing:.06em;margin-right:6px;min-width:62px}
@@ -199,7 +204,9 @@ letter-spacing:.05em;font-weight:600;padding:8px 10px;border-bottom:1px solid va
 .cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}.inline{display:inline}
 .card,.card.new{border:1px solid var(--line);border-top:3px solid var(--bc,var(--blue))}
 .card:hover{border-color:var(--bc,var(--blue))}
-@media (max-width:900px){.cols{grid-template-columns:1fr}.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;overflow-x:auto;gap:4px}.side h4,.side hr{display:none}.side a{flex:none;border-left:0;border-bottom:3px solid transparent}.side a.on{border-bottom-color:var(--bc)}}
+@media (max-width:1180px){.layout{grid-template-columns:250px minmax(0,1fr)}.side{grid-row:1/3}.recent{position:static;max-height:none;grid-column:2;grid-row:1}
+.recent li:nth-child(n+4){display:none}}
+@media (max-width:900px){.side,.recent{grid-column:1;grid-row:auto}.layout{gap:16px}.cols{grid-template-columns:1fr}.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;display:flex;overflow-x:auto;gap:4px}.side h4,.side hr{display:none}.side a{flex:none;border-left:0;border-bottom:3px solid transparent}.side a.on{border-bottom-color:var(--bc)}}
 @media (max-width:560px){#sources{flex-wrap:nowrap;overflow-x:auto;min-width:0;max-width:100%}#sources .chip{flex:none}nav a{padding:8px 6px;font-size:13px}.bar{gap:10px;padding:0 12px}.brand .bt{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.kv{grid-template-columns:1fr}}
 """
 
@@ -341,8 +348,9 @@ function render(){
  list.sort((a,b)=>P(b).localeCompare(P(a))||D(b).localeCompare(D(a)));
  $('#grid').innerHTML=list.map(card).join('');
  $('#empty').style.display=list.length?'none':'block';
- const last=items.reduce((m,i)=>(i.published_at||'')>(m.published_at||'')?i:m,{});
- $('#last').innerHTML=last.title?`<span class="k">Last published:</span> ${last.link?`<a href="${esc(last.link)}" target="_blank" rel="noopener">${esc(last.title)}</a>`:esc(last.title)} <span class="k">· ${esc(last.source_name)}, ${fmtDate(last.published_at)}</span>`:'';
+ const recent=items.filter(i=>i.published_at).sort((a,b)=>P(b).localeCompare(P(a))).slice(0,8);
+ $('#recent').innerHTML=recent.map(i=>`<li>${i.link?`<a class="t" href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.title)}</a>`:`<span class="t">${esc(i.title)}</span>`}
+  <div class="m"><span class="bdot" style="--bc:${colorOf(i)}"></span> ${esc(i.source_name)}<br>${fmtDate(i.published_at)}</div></li>`).join('');
 }
 window.onItems=render;
 document.addEventListener('DOMContentLoaded',()=>{
@@ -355,8 +363,9 @@ def dashboard(brand=None):
     b = BRAND_BY_SLUG.get(brand)
     brands_json = json.dumps([{"slug": s, "name": n, "color": c} for s, n, c, _, _ in BRANDS])
     title, color = (b[1], b[2]) if b else ("Updates", None)
-    body = f"""<div class="layout"><aside class="side" id="side"></aside><div>
-<div class="phead"><h1>{e(title)}</h1><div class="last" id="last"></div></div>
+    body = f"""<div class="layout"><aside class="side" id="side"></aside>
+<aside class="recent" aria-labelledby="recent-h"><h2 id="recent-h">Last published</h2><ol id="recent"></ol></aside>
+<div class="content"><div class="phead"><h1>{e(title)}</h1></div>
 <section class="toolbar">
 <div class="row"><span class="lbl">Sources</span><span class="row" id="sources"></span></div>
 <input class="search" id="q" placeholder="Search titles…" aria-label="Search titles" autocomplete="off">
